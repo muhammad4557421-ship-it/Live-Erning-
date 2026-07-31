@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CoccoWave Live — Premium Audio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0c0618;--card:#171032;--card2:#1f1440;--purple:#8b5cf6;--pink:#ec4899;--grad:linear-gradient(135deg,#8b5cf6,#ec4899);--gold:#ffd700;--muted:#8a83a8;--green:#22c55e;--red:#ef4444}
+body{background:var(--bg);color:#fff;min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:78px;position:relative}
+::selection{background:var(--pink);color:#fff}
+.topbar{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:rgba(12,6,24,.9);backdrop-filter:blur(12px);border-bottom:1px solid rgba(139,92,246,.15)}
+.logo{font-size:20px;font-weight:900;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wallet{display:flex;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:5px;background:var(--card2);border:1px solid rgba(139,92,246,.25);padding:6px 12px;border-radius:30px;font-size:13px;font-weight:700;cursor:pointer}
+.chip .c{color:var(--gold)}
+.view{display:none;padding:14px 14px 20px;animation:fade .3s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid rgba(139,92,246,.15);border-radius:20px;padding:18px;margin-bottom:14px}
+.sec-title{font-size:16px;font-weight:800;margin:18px 2px 12px;display:flex;align-items:center;gap:8px}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.btn{display:inline-block;border:none;cursor:pointer;font-weight:800;border-radius:30px;padding:13px 24px;font-size:15px;text-align:center;transition:.2s;color:#fff}
+.btn-grad{background:var(--grad);box-shadow:0 6px 20px rgba(236,72,153,.35)}
+.btn-gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1030}
+.btn-danger{background:var(--red)}
+.btn-ghost{background:var(--card2);border:1px solid rgba(139,92,246,.3)}
+.btn:active{transform:scale(.96)}
+.btn-block{width:100%}
+input,select,textarea{width:100%;padding:13px 16px;border:none;border-radius:14px;background:var(--card2);color:#fff;font-size:15px;outline:none;margin-bottom:12px;border:1px solid transparent}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+input::placeholder{color:var(--muted)}
+/* auth */
+.auth-logo{text-align:center;padding:40px 0 10px}
+.auth-logo .big{font-size:56px}
+.auth-title{text-align:center;font-size:24px;font-weight:900;margin-bottom:4px}
+.auth-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px}
+.tabs{display:flex;background:var(--card2);border-radius:30px;padding:4px;margin-bottom:18px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:26px;font-weight:700;cursor:pointer;color:var(--muted);font-size:14px}
+.tab.on{background:var(--grad);color:#fff}
+.err{color:var(--red);font-size:13px;text-align:center;min-height:16px;margin-bottom:8px}
+/* room cards */
+.room-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid rgba(139,92,246,.15);border-radius:18px;padding:13px 15px;margin-bottom:11px;transition:.2s}
+.room-card:active{border-color:var(--pink)}
+.avatar{width:50px;height:50px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;position:relative;border:2px solid rgba(139,92,246,.3)}
+.avatar.v1{border-color:#cd7f32}.avatar.v2{border-color:#c0c0c0}.avatar.v3{border-color:var(--gold);box-shadow:0 0 14px rgba(255,215,0,.4)}
+.lvl-badge{position:absolute;bottom:-4px;right:-4px;background:var(--grad);font-size:9px;font-weight:900;border-radius:20px;padding:1px 5px;border:2px solid var(--bg)}
+.room-info{flex:1;min-width:0}
+.room-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-meta{color:var(--muted);font-size:12px;margin-top:3px}
+.room-btn{background:var(--grad);border:none;color:#fff;font-weight:800;border-radius:30px;padding:9px 16px;font-size:12px;cursor:pointer;white-space:nowrap}
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:rgba(23,16,50,.97);backdrop-filter:blur(12px);border-top:1px solid rgba(139,92,246,.2);z-index:60;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.nitem{flex:1;text-align:center;padding:6px 2px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:700}
+.nitem .ic{font-size:22px;display:block;margin-bottom:2px}
+.nitem.on{color:#fff}
+.nitem.on .ic{transform:scale(1.12)}
+.nmid{flex:1;text-align:center;position:relative}
+.go-live{width:52px;height:52px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:24px;margin:-24px auto 0;box-shadow:0 8px 24px rgba(236,72,153,.5);cursor:pointer;border:3px solid var(--bg)}
+/* profile */
+.phead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.phead .avatar{width:66px;height:66px;font-size:34px;cursor:pointer}
+.pname{font-weight:900;font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vchip{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:.4px}
+.lchip{background:var(--card2);color:#c4b5fd;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:900}
+.pid{color:var(--muted);font-size:11px;margin-top:4px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid rgba(139,92,246,.15);border-radius:18px;padding:14px;text-align:center}
+.stat .v{font-size:20px;font-weight:900;color:var(--gold)}
+.stat .v.purple{color:#c4b5fd}
+.stat .l{color:var(--muted);font-size:11px;margin-top:3px}
+.prog{height:9px;background:var(--card2);border-radius:10px;overflow:hidden;margin-top:8px}
+.prog div{height:100%;background:var(--grad);border-radius:10px;transition:.4s}
+.target-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(139,92,246,.1);font-size:13px}
+.target-row:last-child{border-bottom:none}
+.tgoal{flex:1}
+.tbtn{border:none;background:var(--grad);color:#fff;border-radius:20px;padding:6px 14px;font-weight:800;font-size:12px;cursor:pointer}
+.tbtn:disabled{background:var(--card2);color:var(--muted)}
+.tbtn.done{background:linear-gradient(135deg,#22c55e,#16a34a)}
+/* gifts */
+.gtray{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}
+.gtray::-webkit-scrollbar{display:none}
+.gift{flex-shrink:0;width:74px;background:var(--card2);border:1px solid rgba(139,92,246,.2);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer;transition:.15s}
+.gift:active{transform:scale(.92);border-color:var(--pink)}
+.gift .gi{font-size:30px;display:block}
+.gift .gn{font-size:10px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift .gp{color:var(--gold);font-size:10px;font-weight:800}
+.gift.locked{opacity:.45}
+/* room */
+.room-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back-btn{background:var(--card2);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px;cursor:pointer}
+.code-chip{background:var(--card2);border:1px dashed rgba(139,92,246,.5);padding:7px 12px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:1px}
+.player{background:linear-gradient(160deg,#1e1245,#241238);border:1px solid rgba(139,92,246,.25);border-radius:24px;padding:28px 16px;text-align:center;position:relative;overflow:hidden;margin-bottom:12px}
+.player .pwave{font-size:64px;animation:bob 1.6s ease-in-out infinite;display:inline-block}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.audio-el{width:100%;margin-top:14px;height:44px}
+.chat-box{background:var(--card);border:1px solid rgba(139,92,246,.15);border-radius:20px;padding:14px;height:230px;display:flex;flex-direction:column;margin-bottom:12px}
+#chatMsgs{flex:1;overflow-y:auto;font-size:13px;scrollbar-width:thin}
+.msg{margin-bottom:8px;line-height:1.4}
+.msg .n{color:#c4b5fd;font-weight:800}
+.msg .t{color:#5b5470;font-size:10px;margin-left:5px}
+.chat-form{display:flex;gap:7px;margin-top:8px}
+.chat-form input{margin:0;flex:1;padding:10px 14px;font-size:13px;border-radius:24px}
+.chat-form button{background:var(--grad);border:none;color:#fff;border-radius:24px;padding:10px 18px;font-weight:800;cursor:pointer}
+/* effect overlay */
+#fx{position:fixed;inset:0;z-index:200;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0}
+#fx.on{animation:fxIn 2.4s ease forwards}
+@keyframes fxIn{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.15)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+#fx .fgi{font-size:110px;filter:drop-shadow(0 0 40px rgba(236,72,153,.8));animation:bob .8s ease-in-out infinite}
+#fx .fgt{font-size:18px;font-weight:900;margin-top:12px;text-shadow:0 0 20px rgba(0,0,0,.8)}
+#fx .fgd{font-size:13px;color:var(--gold);margin-top:4px;font-weight:700}
+/* recharge */
+.pack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pack{background:linear-gradient(160deg,#1e1245,#241238);border:1px solid rgba(139,92,246,.3);border-radius:18px;padding:16px;text-align:center;cursor:pointer;transition:.15s}
+.pack:active{transform:scale(.95);border-color:var(--gold)}
+.pack .pc{font-size:26px;font-weight:900;color:var(--gold)}
+.pack .pp{color:#fff;font-size:14px;font-weight:800;margin-top:4px}
+.pack .pb{color:var(--muted);font-size:11px;margin-top:2px}
+.pack .bonus{display:inline-block;background:rgba(236,72,153,.2);color:#f9a8d4;border-radius:20px;font-size:10px;font-weight:800;padding:3px 8px;margin-top:6px}
+/* vip */
+.vip-card{background:linear-gradient(160deg,#2a1a4a,#3a1245);border:1px solid rgba(255,215,0,.3);border-radius:22px;padding:20px;text-align:center;margin-bottom:14px}
+.vip-icon{font-size:52px}
+.vip-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vtier{background:var(--card2);border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;border:1px solid rgba(139,92,246,.25);transition:.15s}
+.vtier:active{transform:scale(.94);border-color:var(--gold)}
+.vtier .vi{font-size:32px}
+.vtier .vl{font-weight:900;margin-top:4px;font-size:13px}
+.vtier .vp{color:var(--gold);font-weight:800;font-size:12px;margin-top:4px}
+.vtier .vd{color:var(--muted);font-size:10px;margin-top:3px}
+/* leaderboard */
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(139,92,246,.1);font-size:14px}
+.lb-row:last-child{border-bottom:none}
+.rank-badge{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--gold);flex-shrink:0}
+/* toast */
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:300;background:var(--card2);border:1px solid rgba(139,92,246,.4);padding:12px 22px;border-radius:30px;font-size:13px;font-weight:700;display:none;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:250;display:none;align-items:center;justify-content:center;padding:20px}
+#modal.show{display:flex}
+.mbox{background:var(--card);border:1px solid rgba(139,92,246,.3);border-radius:22px;padding:26px;width:100%;max-width:340px;text-align:center;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.mbox .mgi{font-size:52px}
+.mbox h3{margin:8px 0 4px}
+.mbox p{color:var(--muted);font-size:13px;margin-bottom:14px}
+.mrow{display:flex;gap:8px}
+.mrow .btn{flex:1;padding:11px}
+/* admin */
+.ad-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.ad-tabs::-webkit-scrollbar{display:none}
+.ad-tab{white-space:nowrap;background:var(--card2);border:1px solid rgba(139,92,246,.25);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;color:var(--muted)}
+.ad-tab.on{background:var(--grad);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(139,92,246,.12);text-align:left;vertical-align:top}
+th{background:var(--card2);color:#c4b5fd;font-size:10px;text-transform:uppercase;white-space:nowrap}
+.abtn{border:none;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;color:#fff;margin:2px}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.link-btn{background:none;border:none;color:var(--purple);font-weight:700;cursor:pointer;font-size:13px}
+.mini{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div id="fx"><span class="fgi" id="fxI"></span><span class="fgt" id="fxT"></span><span class="fgd" id="fxD"></span></div>
+
+<div id="modal"><div class="mbox" id="mBox"></div></div>
+
+<!-- ============ HOME ============ -->
+<div class="view active" id="view-home">
+  <div class="topbar">
+    <div class="logo">🎙️ CoccoWave</div>
+    <div class="wallet" onclick="showView('recharge')">
+      <div class="chip">🪙 <span class="c" id="hCoins">0</span></div>
+      <div class="chip">💎 <span class="c" id="hDia">0</span></div>
+    </div>
+  </div>
+  <div class="sec-title"><span class="live-dot"></span> LIVE ROOMS</div>
+  <div id="roomList"><div class="empty">Loading...</div></div>
+  <div class="sec-title">🎟️ Room Code Se Join Karo</div>
+  <div class="card" style="display:flex;gap:8px;align-items:center">
+    <input id="joinCode" placeholder="6-digit room code" style="margin:0;flex:1;text-transform:uppercase" maxlength="10">
+    <button class="btn btn-grad" onclick="joinByCode()" style="padding:13px 18px;white-space:nowrap">Join</button>
+  </div>
+</div>
+
+<!-- ============ AUTH ============ -->
+<div class="view" id="view-auth">
+  <div class="auth-logo"><div class="big">🎙️</div></div>
+  <div class="auth-title">CoccoWave Live</div>
+  <div class="auth-sub">Live audio • Gifts • Diamonds • VIP</div>
+  <div class="card" style="max-width:380px;margin:0 auto">
+    <div class="tabs"><div class="tab on" id="tabL" onclick="setAuthMode('login')">Login</div><div class="tab" id="tabS" onclick="setAuthMode('signup')">Sign Up</div></div>
+    <div class="err" id="authErr"></div>
+    <input type="text" id="aName" placeholder="Apna naam" style="display:none">
+    <input type="email" id="aEmail" placeholder="Email address">
+    <input type="password" id="aPass" placeholder="Password (min 6)">
+    <button class="btn btn-grad btn-block" id="aBtn" onclick="doAuth()">Login</button>
+    <div class="or" style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0">OR</div>
+    <button class="btn btn-ghost btn-block" onclick="toast('Google login backend ke saath aayega — abhi email signup use karo')">Continue with Google</button>
+    <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--muted)">Signup par <b style="color:var(--gold)">100 free coins</b> milte hain 🎁</div>
+  </div>
+</div>
+
+<!-- ============ PROFILE ============ -->
+<div class="view" id="view-profile">
+  <div class="topbar"><div class="logo">👤 My Profile</div><div class="wallet"><div class="chip">🪙 <span class="c" id="pCoinsT">0</span></div><div class="chip">💎 <span class="c" id="pDiaT">0</span></div></div></div>
+  <div class="phead">
+    <div class="avatar" id="pAvatar" onclick="cycleAvatar()">👤</div>
+    <div style="flex:1;min-width:0">
+      <div class="pname"><span id="pName">User</span><span class="lchip" id="pLevel">Lv 1</span><span class="vchip" id="pVip" style="display:none">👑 VIP</span></div>
+      <div class="pid" id="pId" onclick="copyId()">ID: ...</div>
+    </div>
+  </div>
+  <div class="card" style="padding:14px 18px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px"><span>Level Progress</span><span id="pXpText">0 XP</span></div>
+    <div class="prog"><div id="pXpBar" style="width:0%"></div></div>
+    <div class="mini" style="margin-top:6px" id="pNext">Next level target: 0 XP</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v">🪙 <span id="pCoins">0</span></div><div class="l">Coins</div></div>
+    <div class="stat"><div class="v purple">💎 <span id="pDia">0</span></div><div class="l">Diamonds</div></div>
+    <div class="stat"><div class="v purple">⚡ <span id="pXp">0</span></div><div class="l">Total XP</div></div>
+    <div class="stat"><div class="v">🎁 <span id="pGifts">0</span></div><div class="l">Gifts Sent</div></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>🎯 Daily Recharge Target</b><span class="mini" id="pTargetDay">Today</span></div>
+    <div class="prog"><div id="pTargetBar" style="width:0%"></div></div>
+    <div class="mini" style="margin:6px 0 8px" id="pTargetText">0 / 100 coins</div>
+    <div id="targetList"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <button class="btn btn-gold" onclick="showView('recharge')">💰 Recharge Coins</button>
+    <button class="btn btn-grad" onclick="showView('vip')">👑 VIP Plans</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <button class="btn btn-ghost" onclick="openWithdraw()">💸 Withdraw</button>
+    <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+  </div>
+  <div style="text-align:center;margin-top:18px"><button class="link-btn" onclick="showView('admin-login')">🔐 Admin Panel</button></div>
+  <div class="mini" style="text-align:center;margin-top:10px">CoccoWave Live v1.0 • Premium Audio</div>
+</div>
+
+<!-- ============ RECHARGE ============ -->
+<div class="view" id="view-recharge">
+  <div class="topbar"><div class="logo">💰 Recharge</div><button class="back-btn" onclick="showView('profile')">←</button></div>
+  <div class="sec-title">Coins Packages</div>
+  <div class="pack-grid" id="packGrid"></div>
+  <div class="mini" style="text-align:center;margin-top:12px">Demo payment — production mein Stripe/Razorpay/Paytm lagega</div>
+</div>
+
+<!-- ============ VIP ============ -->
+<div class="view" id="view-vip">
+  <div class="topbar"><div class="logo">👑 VIP</div><button class="back-btn" onclick="showView('profile')">←</button></div>
+  <div class="vip-card">
+    <div class="vip-icon">👑</div>
+    <div style="font-size:20px;font-weight:900;margin-top:6px">VIP Privileges</div>
+    <div class="mini" style="margin-top:6px">VIP bonus = gifts par <b style="color:var(--gold)">zayada diamonds</b> + exclusive gifts + special name color</div>
+  </div>
+  <div class="vip-tiers" id="vipTiers"></div>
+  <div style="margin-top:14px"><button class="btn btn-ghost btn-block" onclick="showView('recharge')">Pehle coins recharge karo</button></div>
+</div>
+
+<!-- ============ HOST ============ -->
+<div class="view" id="view-host">
+  <div class="topbar"><div class="logo">🔴 Go Live</div><button class="back-btn" onclick="showView('home')">←</button></div>
+  <div class="card" id="hostSetup">
+    <input type="text" id="hTitle" placeholder="Room title — e.g. Singing Live 🎤" maxlength="40">
+    <button class="btn btn-danger btn-block" onclick="startHost()">🎙️ Start Broadcasting</button>
+    <div class="mini" style="text-align:center;margin-top:10px">Mic permission chahiye hogi</div>
+  </div>
+  <div class="card" id="hostLive" style="display:none;text-align:center">
+    <div style="font-size:40px">🔴</div>
+    <div style="font-size:18px;font-weight:900;margin:6px 0">LIVE!</div>
+    <div class="mini">Aapka room code (share karo):</div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0">
+      <span class="code-chip" id="hCode" style="font-size:22px;padding:10px 18px">------</span>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-gold" onclick="copyRoomCode()">📋 Copy Code</button>
+      <button class="btn btn-danger" onclick="endHost()">⏹️ End</button>
+    </div>
+  </div>
+  <div class="card" id="hostFeed" style="display:none">
+    <div style="font-weight:800;margin-bottom:8px">🎁 Gifts Received (diamonds 💎)</div>
+    <div id="hFeed" style="max-height:200px;overflow-y:auto;font-size:13px;color:var(--muted)">Yahan gifts dikhenge...</div>
+  </div>
+</div>
+
+<!-- ============ ROOM (WATCH) ============ -->
+<div class="view" id="view-room">
+  <div class="room-head">
+    <button class="back-btn" onclick="leaveRoom()">←</button>
+    <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px" id="rTitle">Room</div><div class="mini" id="rHost">—</div></div>
+    <span class="code-chip" id="rCode" onclick="copyRoomCode()">---</span>
+  </div>
+  <div class="player">
+    <span class="pwave" id="pWave">🎧</span>
+    <div style="margin-top:10px"><span class="live-dot"></span> <b id="rStatus">Connecting...</b></div>
+    <audio class="audio-el" id="rAudio" controls autoplay></audio>
+  </div>
+  <div class="sec-title">🎁 Send a Gift</div>
+  <div class="gtray" id="giftTray"></div>
+  <div class="sec-title">💬 Live Chat</div>
+  <div class="chat-box">
+    <div id="chatMsgs"><div class="empty" style="padding:10px">Koi message nahi</div></div>
+    <form class="chat-form" onsubmit="sendChat(event)">
+      <input id="chatIn" placeholder="Message..." maxlength="200">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ LEADERBOARD ============ -->
+<div class="view" id="view-lb">
+  <div class="topbar"><div class="logo">🏆 Top Creators</div></div>
+  <div class="sec-title">💎 Most Diamonds Earned</div>
+  <div class="card" id="lbList"></div>
+</div>
+
+<!-- ============ ADMIN LOGIN ============ -->
+<div class="view" id="view-admin-login">
+  <div class="topbar"><div class="logo">🔐 Admin</div><button class="back-btn" onclick="showView('profile')">←</button></div>
+  <div class="card" style="max-width:360px;margin:30px auto">
+    <div style="text-align:center;font-size:40px;margin-bottom:10px">🛡️</div>
+    <h3 style="text-align:center;margin-bottom:16px">Admin Login</h3>
+    <div class="err" id="adErr"></div>
+    <input type="text" id="adUser" placeholder="Username">
+    <input type="password" id="adPass" placeholder="Password">
+    <button class="btn btn-grad btn-block" onclick="adminLogin()">Login</button>
+  </div>
+</div>
+
+<!-- ============ ADMIN PANEL ============ -->
+<div class="view" id="view-admin">
+  <div class="topbar"><div class="logo">🛡️ Admin Panel</div><button class="back-btn" onclick="adminLogout()">Exit</button></div>
+  <div class="ad-tabs">
+    <div class="ad-tab on" id="adt-users" onclick="adTab('users')">👥 Users</div>
+    <div class="ad-tab" id="adt-tx" onclick="adTab('tx')">🧾 Transactions</div>
+    <div class="ad-tab" id="adt-wd" onclick="adTab('wd')">💸 Withdrawals</div>
+    <div class="ad-tab" id="adt-stats" onclick="adTab('stats')">📊 Stats</div>
+  </div>
+  <div id="adContent"></div>
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<div class="bnav" id="bnav">
+  <div class="nitem on" id="nav-home" onclick="nav('home')"><span class="ic">🏠</span>Home</div>
+  <div class="nitem" id="nav-lb" onclick="nav('lb')"><span class="ic">🏆</span>Top</div>
+  <div class="nmid"><div class="go-live" onclick="nav('host')">🔴</div></div>
+  <div class="nitem" id="nav-vip" onclick="nav('vip')"><span class="ic">👑</span>VIP</div>
+  <div class="nitem" id="nav-profile" onclick="nav('profile')"><span class="ic">👤</span>Me</div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+/* ============================================================
+   🎙️ COCCOWAVE LIVE — Cocco Live style premium audio app
+   Single HTML file • localStorage based • No server needed
+   Admin: admin | LiveWave@Admin2026
+   ============================================================ */
+
+// ========== CONFIG ==========
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'LiveWave@Admin2026';
+var FREE_COINS = 100;
+var TARGETS = [
+  { goal: 100, reward: 10 },
+  { goal: 500, reward: 50 },
+  { goal: 2000, reward: 200 },
+  { goal: 5000, reward: 500 },
+  { goal: 10000, reward: 1200 }
+];
+var VIP_PLANS = [
+  { tier: 1, price: 500, label: 'VIP 1', icon: '🥉', color: '#cd7f32', bonus: 0.05, perk: '+5% diamonds' },
+  { tier: 2, price: 2000, label: 'VIP 2', icon: '🥈', color: '#c0c0c0', bonus: 0.10, perk: '+10% diamonds' },
+  { tier: 3, price: 5000, label: 'VIP 3', icon: '🥇', color: '#ffd700', bonus: 0.15, perk: '+15% diamonds' }
+];
+var PACKS = [
+  { coins: 100, price: '$1.49', bonus: 0 },
+  { coins: 520, price: '$6.99', bonus: 20 },
+  { coins: 1100, price: '$13.99', bonus: 100 },
+  { coins: 5600, price: '$69.99', bonus: 600 },
+  { coins: 12000, price: '$139.99', bonus: 2000 },
+  { coins: 30000, price: '$349.99', bonus: 6000 }
+];
+var GIFTS = [
+  { id: 1, name: 'Rose', icon: '🌹', coins: 10, dia: 1 },
+  { id: 2, name: 'Teddy', icon: '🧸', coins: 50, dia: 5 },
+  { id: 3, name: 'Chocolate', icon: '🍫', coins: 100, dia: 10 },
+  { id: 4, name: 'Lipstick', icon: '💄', coins: 200, dia: 20 },
+  { id: 5, name: 'Crown', icon: '👑', coins: 500, dia: 50 },
+  { id: 6, name: 'Ring', icon: '💍', coins: 1000, dia: 100 },
+  { id: 7, name: 'Sports Car', icon: '🚗', coins: 2000, dia: 200 },
+  { id: 8, name: 'Rocket', icon: '🚀', coins: 5000, dia: 500 },
+  { id: 9, name: 'Fireworks', icon: '🎆', coins: 10000, dia: 1000 },
+  { id: 10, name: 'Private Jet', icon: '✈️', coins: 20000, dia: 2000 },
+  { id: 11, name: 'Castle', icon: '🏰', coins: 50000, dia: 5000 },
+  { id: 12, name: 'Treasure', icon: '🎁', coins: 100000, dia: 10000 },
+  { id: 13, name: 'Star Power', icon: '✨', coins: 1500, dia: 150, vip: 1 },
+  { id: 14, name: 'Unicorn', icon: '🦄', coins: 8000, dia: 800, vip: 2 },
+  { id: 15, name: 'Superstar', icon: '🌟', coins: 25000, dia: 2500, vip: 3 }
+];
+var AVATARS = ['👦','👧','👨','👩','🧑','🎤','😎','🤩','🦁','🐯','🐱','🦊','👑','💜','🔥','🌟'];
+var EMOJI = { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' };
+
+// ========== STORAGE ==========
+var K_USERS = 'lwc_users', K_SESS = 'lwc_session', K_ROOMS = 'lwc_rooms', K_EVT = 'lwc_evt', K_TX = 'lwc_tx', K_WD = 'lwc_wd', K_ADMIN = 'lwc_admin';
+function getUsers(){ try{ return JSON.parse(localStorage.getItem(K_USERS)) || []; }catch(e){ return []; } }
+function saveUsers(l){ localStorage.setItem(K_USERS, JSON.stringify(l)); }
+function getRooms(){ try{ return JSON.parse(localStorage.getItem(K_ROOMS)) || []; }catch(e){ return []; } }
+function saveRooms(l){ localStorage.setItem(K_ROOMS, JSON.stringify(l)); }
+function getTx(){ try{ return JSON.parse(localStorage.getItem(K_TX)) || []; }catch(e){ return []; } }
+function saveTx(l){ localStorage.setItem(K_TX, JSON.stringify(l)); }
+function getWd(){ try{ return JSON.parse(localStorage.getItem(K_WD)) || []; }catch(e){ return []; } }
+function saveWd(l){ localStorage.setItem(K_WD, JSON.stringify(l)); }
+function me(){ var id = localStorage.getItem(K_SESS); if(!id) return null; return getUsers().find(function(u){ return u.id === id; }) || null; }
+function saveMe(){ var u = me(); if(u){ var l = getUsers(); var i = l.findIndex(function(x){ return x.id === u.id; }); if(i>=0){ l[i] = u; saveUsers(l); } } }
+function uid(){ return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmt(n){ return Number(n||0).toLocaleString(); }
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/[&<>"']/g, function(c){ return EMOJI[c]; }); }
+
+// ========== LEVEL / VIP ==========
+function xpNeeded(lvl){ return 100 * (lvl-1) * (lvl-1); }
+function levelFromXP(xp){ var l=1; while(xp >= xpNeeded(l+1)) l++; return l; }
+function vipActive(vip){ return vip && new Date(vip.until) > Date.now(); }
+function vipInfo(u){ var v = u.vip; if(!vipActive(v)) return null; var p = VIP_PLANS[v.tier-1]; return { tier:v.tier, label:p.label, color:p.color, icon:p.icon, bonus:p.bonus }; }
+function resetDaily(u){
+  if(!u.lastDay || u.lastDay !== today()){
+    u.lastDay = today(); u.rechargeToday = 0; u.claimed = [];
+    saveMe();
+  }
+}
+
+// ========== TOAST / MODAL / FX ==========
+var toastTimer;
+function toast(msg, color){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = color || 'rgba(139,92,246,.4)';
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2600);
+}
+function modal(html){ document.getElementById('mBox').innerHTML = html; document.getElementById('modal').classList.add('show'); }
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+function playFx(icon, name, sub){
+  var f = document.getElementById('fx');
+  document.getElementById('fxI').textContent = icon;
+  document.getElementById('fxT').textContent = name;
+  document.getElementById('fxD').textContent = sub || '';
+  f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+
+// ========== AUTH ==========
+var authMode = 'login';
+function setAuthMode(m){
+  authMode = m;
+  document.getElementById('tabL').className = 'tab' + (m==='login'?' on':'');
+  document.getElementById('tabS').className = 'tab' + (m==='signup'?' on':'');
+  document.getElementById('aName').style.display = m==='signup' ? 'block' : 'none';
+  document.getElementById('aBtn').textContent = m==='signup' ? 'Sign Up' : 'Login';
+  document.getElementById('authErr').textContent = '';
+}
+function doAuth(){
+  var email = document.getElementById('aEmail').value.trim().toLowerCase();
+  var pass = document.getElementById('aPass').value;
+  var name = document.getElementById('aName').value.trim();
+  var err = document.getElementById('authErr');
+  if(!email || !pass || pass.length < 6){ err.textContent = 'Email + 6 char password chahiye'; return; }
+  var users = getUsers();
+  if(authMode === 'signup'){
+    if(!name){ err.textContent = 'Apna naam daalo'; return; }
+    if(users.some(function(u){ return u.email === email; })){ err.textContent = 'Ye email pehle se registered hai'; return; }
+    var u = {
+      id: uid(), name: name.slice(0,30), email: email, pass: pass,
+      avatar: AVATARS[Math.floor(Math.random()*AVATARS.length)],
+      coins: FREE_COINS, dia: 0, xp: 0, vip: null,
+      lastDay: today(), rechargeToday: 0, claimed: [], totalRecharge: 0,
+      totalDiaEarned: 0, totalGiftsSent: 0, created: new Date().toISOString(), lastLogin: new Date().toISOString()
+    };
+    users.push(u); saveUsers(users);
+    localStorage.setItem(K_SESS, u.id);
+    toast('✅ Account ban gaya! ' + FREE_COINS + ' free coins mil gaye 🎁', '#22c55e');
+  } else {
+    var u = users.find(function(x){ return x.email === email && x.pass === pass; });
+    if(!u){ err.textContent = 'Galat email ya password'; return; }
+    u.lastLogin = new Date().toISOString(); saveUsers(users);
+    localStorage.setItem(K_SESS, u.id);
+    toast('👋 Welcome back, ' + u.name + '!', '#22c55e');
+  }
+  afterAuth();
+}
+function afterAuth(){
+  clearAuthInputs();
+  showView('home');
+  renderAll();
+}
+function clearAuthInputs(){
+  document.getElementById('aEmail').value='';
+  document.getElementById('aPass').value='';
+  document.getElementById('aName').value='';
+  document.getElementById('authErr').textContent='';
+}
+function logout(){
+  localStorage.removeItem(K_SESS);
+  if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
+  currentRoom = null;
+  toast('Logout ho gaye');
+  showView('auth');
+  renderAll();
+}
+
+// ========== NAV ==========
+function nav(name){
+  var u = me();
+  if((name==='host'||name==='vip'||name==='profile') && !u){ toast('Pehle login karo'); showView('auth'); return; }
+  showView(name);
+}
+function showView(name){
+  var views = document.querySelectorAll('.view');
+  for(var i=0;i<views.length;i++) views[i].classList.remove('active');
+  var el = document.getElementById('view-' + name);
+  if(el) el.classList.add('active');
+  var navs = ['home','lb','vip','profile'];
+  for(var j=0;j<navs.length;j++){
+    var n = document.getElementById('nav-' + navs[j]);
+    if(n) n.className = 'nitem' + (navs[j]===name ? ' on' : '');
+  }
+  window.scrollTo(0,0);
+  if(name==='home') renderHome();
+  if(name==='profile') renderProfile();
+  if(name==='recharge') renderPacks();
+  if(name==='vip') renderVip();
+  if(name==='lb') renderLB();
+  if(name==='admin') renderAdmin();
+  updateWallet();
+}
+function updateWallet(){
+  var u = me();
+  var hc = document.getElementById('hCoins'), hd = document.getElementById('hDia');
+  if(hc) hc.textContent = u ? fmt(u.coins) : '0';
+  if(hd) hd.textContent = u ? fmt(u.dia) : '0';
+}
+
+// ========== HOME ==========
+function renderHome(){
+  var u = me();
+  var list = document.getElementById('roomList');
+  var rooms = getRooms().filter(function(r){ return r.status === 'live'; });
+  if(!rooms.length){ list.innerHTML = '<div class="empty">Koi live room nahi 🎙️<br><span style="font-size:12px">Go Live dabao aur pehla host bano!</span></div>'; return; }
+  var h = '';
+  for(var i=0;i<rooms.length;i++){
+    var r = rooms[i];
+    var host = getUsers().find(function(x){ return x.id === r.hostId; });
+    var vi = host ? vipInfo(host) : null;
+    h += '<div class="room-card">'
+      + '<div class="avatar' + (vi?' v'+vi.tier:'') + '">' + (host ? esc(host.avatar) : '🎤') + '<span class="lvl-badge">' + (host?levelFromXP(host.xp):1) + '</span></div>'
+      + '<div class="room-info"><div class="room-name">' + esc(r.title) + '</div>'
+      + '<div class="room-meta">' + esc(host?host.name:'Unknown') + (vi?' <span style="color:'+vi.color+'">'+vi.label+'</span>':'') + ' • Code: ' + esc(r.code) + '</div></div>'
+      + '<button class="room-btn" onclick="joinRoom(\'' + esc(r.code) + '\')">Listen</button></div>';
+  }
+  list.innerHTML = h;
+}
+function joinByCode(){
+  var code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if(!code){ toast('Room code daalo'); return; }
+  joinRoom(code);
+}
+
+// ========== PROFILE ==========
+function renderProfile(){
+  var u = me();
+  if(!u){ showView('auth'); return; }
+  resetDaily(u);
+  var vi = vipInfo(u);
+  var lvl = levelFromXP(u.xp);
+  document.getElementById('pAvatar').textContent = u.avatar;
+  document.getElementById('pAvatar').className = 'avatar' + (vi?' v'+vi.tier:'');
+  document.getElementById('pName').textContent = u.name;
+  document.getElementById('pLevel').textContent = 'Lv ' + lvl;
+  var vEl = document.getElementById('pVip');
+  if(vi){ vEl.style.display='inline-block'; vEl.style.background=vi.color; vEl.style.color='#1a1030'; vEl.textContent = vi.icon + ' ' + vi.label; }
+  else vEl.style.display='none';
+  document.getElementById('pId').textContent = 'ID: ' + u.id;
+  document.getElementById('pCoins').textContent = fmt(u.coins);
+  document.getElementById('pDia').textContent = fmt(u.dia);
+  document.getElementById('pXp').textContent = fmt(u.xp);
+  document.getElementById('pGifts').textContent = fmt(u.totalGiftsSent);
+  var cur = xpNeeded(lvl), next = xpNeeded(lvl+1);
+  var pct = Math.min(100, Math.round((u.xp - cur) / (next - cur) * 100));
+  document.getElementById('pXpBar').style.width = pct + '%';
+  document.getElementById('pXpText').textContent = fmt(u.xp) + ' XP • ' + pct + '%';
+  document.getElementById('pNext').textContent = 'Next level (Lv ' + (lvl+1) + ') target: ' + fmt(next) + ' XP';
+  // targets
+  var topGoal = TARGETS[TARGETS.length-1].goal;
+  var tpct = Math.min(100, Math.round(u.rechargeToday / topGoal * 100));
+  document.getElementById('pTargetBar').style.width = tpct + '%';
+  document.getElementById('pTargetText').textContent = fmt(u.rechargeToday) + ' / ' + fmt(topGoal) + ' coins recharged today';
+  document.getElementById('pTargetDay').textContent = today();
+  var tl = document.getElementById('targetList');
+  var th = '';
+  for(var i=0;i<TARGETS.length;i++){
+    var t = TARGETS[i];
+    var reached = u.rechargeToday >= t.goal;
+    var claimed = (u.claimed || []).indexOf(i) >= 0;
+    th += '<div class="target-row"><div class="tgoal"><b>' + fmt(t.goal) + ' coins</b><div class="mini">Reward: 💎 ' + t.reward + ' diamonds</div></div>'
+      + (claimed ? '<button class="tbtn done" disabled>✓ Claimed</button>'
+      : (reached ? '<button class="tbtn" onclick="claimTarget(' + i + ')">Claim</button>'
+      : '<button class="tbtn" disabled>Locked</button>')) + '</div>';
+  }
+  tl.innerHTML = th;
+}
+function claimTarget(i){
+  var u = me(); resetDaily(u);
+  if(u.rechargeToday < TARGETS[i].goal) return;
+  if((u.claimed||[]).indexOf(i) >= 0) return;
+  u.claimed = u.claimed || [];
+  u.claimed.push(i);
+  u.dia += TARGETS[i].reward;
+  saveMe();
+  toast('🎉 💎 ' + TARGETS[i].reward + ' diamonds mil gaye!', '#ffd700');
+  renderProfile(); updateWallet();
+}
+function cycleAvatar(){
+  var u = me(); if(!u) return;
+  var i = AVATARS.indexOf(u.avatar);
+  u.avatar = AVATARS[(i+1) % AVATARS.length];
+  saveMe(); renderProfile();
+}
+function copyId(){ var u=me(); if(navigator.clipboard) navigator.clipboard.writeText(u.id); toast('ID copied'); }
+
+// ========== RECHARGE ==========
+function renderPacks(){
+  var h = '';
+  for(var i=0;i<PACKS.length;i++){
+    var p = PACKS[i];
+    h += '<div class="pack" onclick="buyPack(' + i + ')"><div class="pc">🪙 ' + fmt(p.coins) + '</div><div class="pp">' + p.price + '</div>'
+      + (p.bonus ? '<div class="bonus">+ ' + p.bonus + ' BONUS</div>' : '<div class="bonus" style="opacity:0">.</div>') + '</div>';
+  }
+  document.getElementById('packGrid').innerHTML = h;
+}
+function buyPack(i){
+  var u = me(); if(!u){ showView('auth'); return; }
+  var p = PACKS[i];
+  modal('<div class="mgi">💳</div><h3>Purchase ' + p.coins + ' coins?</h3><p>Amount: ' + p.price + (p.bonus ? '<br>Bonus: +' + p.bonus + ' coins' : '') + '</p>'
+    + '<div class="mrow"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-gold" onclick="confirmPack(' + i + ')">Pay</button></div>');
+}
+function confirmPack(i){
+  closeModal();
+  var u = me(); resetDaily(u);
+  var p = PACKS[i];
+  var total = p.coins + (p.bonus||0);
+  setTimeout(function(){
+    u.coins += total;
+    u.rechargeToday += total;
+    u.totalRecharge += total;
+    u.xp += total;
+    var tx = getTx(); tx.unshift({ type:'recharge', user:u.id, name:u.name, amount:total, price:p.price, time:new Date().toISOString() }); saveTx(tx);
+    saveMe();
+    toast('✅ ' + fmt(total) + ' coins recharge ho gaye!', '#22c55e');
+    renderProfile(); updateWallet(); renderHome();
+  }, 900);
+}
+
+// ========== VIP ==========
+function renderVip(){
+  var u = me(); if(!u) return;
+  var h = '';
+  for(var i=0;i<VIP_PLANS.length;i++){
+    var v = VIP_PLANS[i];
+    var owned = vipActive(u.vip) && u.vip.tier === v.tier;
+    h += '<div class="vtier" onclick="buyVip(' + v.tier + ')"><div class="vi">' + v.icon + '</div><div class="vl" style="color:' + v.color + '">' + v.label + '</div>'
+      + '<div class="vp">' + fmt(v.price) + ' coins</div><div class="vd">' + v.perk + '</div>'
+      + '<div class="mini" style="margin-top:5px">' + (owned ? '✅ Active' : '30 days') + '</div></div>';
+  }
+  document.getElementById('vipTiers').innerHTML = h;
+}
+function buyVip(tier){
+  var u = me(); if(!u) return;
+  var v = VIP_PLANS[tier-1];
+  modal('<div class="mgi">' + v.icon + '</div><h3>' + v.label + '?</h3><p>' + fmt(v.price) + ' coins • 30 days<br>Bonus: ' + v.perk + '<br>Aapke coins: ' + fmt(u.coins) + '</p>'
+    + '<div class="mrow"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-grad" onclick="confirmVip(' + tier + ')">Buy</button></div>');
+}
+function confirmVip(tier){
+  closeModal();
+  var u = me(); var v = VIP_PLANS[tier-1];
+  if(u.coins < v.price){ toast('Coins kam hain — recharge karo', '#ef4444'); showView('recharge'); return; }
+  u.coins -= v.price;
+  u.vip = { tier: tier, until: new Date(Date.now() + 30*24*60*60*1000).toISOString() };
+  var tx = getTx(); tx.unshift({ type:'vip', user:u.id, name:u.name, amount:v.price, detail:v.label, time:new Date().toISOString() }); saveTx(tx);
+  saveMe();
+  toast('👑 ' + v.label + ' activate! ' + v.perk, '#ffd700');
+  renderVip(); renderProfile(); updateWallet();
+}
+
+// ========== WITHDRAW ==========
+function openWithdraw(){
+  var u = me(); if(!u) return;
+  modal('<div class="mgi">💸</div><h3>Withdraw</h3><p>Aapke diamonds: 💎 ' + fmt(u.dia) + '<br>Rate: 100 💎 = $1 (demo)</p>'
+    + '<input type="number" id="wdAmt" placeholder="Diamonds amount" min="100" style="margin-bottom:8px">'
+    + '<input type="text" id="wdInfo" placeholder="Account / wallet info">'
+    + '<div class="mrow"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-gold" onclick="submitWd()">Request</button></div>');
+}
+function submitWd(){
+  var u = me();
+  var amt = Math.floor(Number(document.getElementById('wdAmt').value) || 0);
+  var info = document.getElementById('wdInfo').value.trim();
+  if(amt < 100){ toast('Minimum 100 diamonds'); return; }
+  if(amt > u.dia){ toast('Itne diamonds nahi hain'); return; }
+  if(!info){ toast('Account info daalo'); return; }
+  var wd = getWd();
+  wd.unshift({ id:'w'+Date.now(), user:u.id, name:u.name, amt:amt, info:info, status:'pending', time:new Date().toISOString() });
+  saveWd(wd);
+  closeModal();
+  toast('✅ Withdraw request bhej diya — admin approve karega', '#22c55e');
+}
+
+// ========== ROOMS / PEER (AUDIO) ==========
+var peer = null;
+var myStream = null;
+var currentRoom = null; // {code, hostId, title, isHost}
+var roomPeerId = null;
+var callObj = null;
+var chatTimer = 0;
+
+function genCode(){ var s=''; var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for(var i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
+
+function startHost(){
+  var u = me(); if(!u){ showView('auth'); return; }
+  var title = document.getElementById('hTitle').value.trim();
+  if(!title){ toast('Room title daalo'); return; }
+  var code = genCode();
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      myStream = stream;
+      roomPeerId = 'lwc_' + code;
+      try{ if(peer) peer.destroy(); }catch(e){}
+      peer = new Peer(roomPeerId, { host:'0.peerjs.com', port:443, path:'/' });
+      peer.on('open', function(){
+        var rooms = getRooms();
+        rooms.push({ code:code, hostId:u.id, title:title, peerId:roomPeerId, status:'live', startedAt:new Date().toISOString() });
+        saveRooms(rooms);
+        currentRoom = { code:code, hostId:u.id, title:title, isHost:true };
+        document.getElementById('hostSetup').style.display='none';
+        document.getElementById('hostLive').style.display='block';
+        document.getElementById('hostFeed').style.display='block';
+        document.getElementById('hCode').textContent = code;
+        document.getElementById('hFeed').innerHTML = '<div class="mini">Room live hai — code share karo. Gifts/diamonds yahan aayenge.</div>';
+        toast('🔴 LIVE! Room code: ' + code, '#ef4444');
+        renderHome();
+      });
+      peer.on('call', function(call){
+        if(myStream) call.answer(myStream);
+      });
+      peer.on('error', function(err){ toast('Peer error: ' + err.type, '#ef4444'); });
+    }).catch(function(){ toast('❌ Mic access deny hua — settings check karo', '#ef4444'); });
+  } else {
+    toast('Mic support nahi — app/hosting mein try karo', '#ef4444');
+  }
+}
+function endHost(){
+  if(currentRoom && currentRoom.isHost){
+    var rooms = getRooms().filter(function(r){ return !(r.code === currentRoom.code && r.status==='live'); });
+    saveRooms(rooms);
+  }
+  cleanupStream();
+  currentRoom = null;
+  document.getElementById('hostSetup').style.display='block';
+  document.getElementById('hostLive').style.display='none';
+  document.getElementById('hostFeed').style.display='none';
+  toast('Stream ended');
+  showView('home');
+}
+function cleanupStream(){
+  if(callObj){ try{ callObj.close(); }catch(e){} callObj = null; }
+  if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
+  if(myStream){ try{ myStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} myStream = null; }
+  var a = document.getElementById('rAudio');
+  if(a){ a.srcObject = null; a.pause(); }
+}
+
+function joinRoom(code){
+  var u = me(); if(!u){ showView('auth'); return; }
+  code = String(code).trim().toUpperCase();
+  if(!code){ toast('Room code daalo'); return; }
+  var rooms = getRooms();
+  var room = rooms.find(function(r){ return r.code === code && r.status === 'live'; });
+  if(!room){
+    // Cross-device: room host ke device par hai — sirf code se audio try karo
+    room = { code:code, hostId:null, title:'Room ' + code, peerId:'lwc_' + code, status:'live' };
+  }
+  currentRoom = { code:code, hostId:room.hostId, title:room.title, isHost:false };
+  document.getElementById('rTitle').textContent = room.title;
+  document.getElementById('rCode').textContent = code;
+  document.getElementById('rHost').textContent = room.hostId ? 'Host ID: ' + room.hostId : 'Joining by code: ' + code;
+  document.getElementById('rStatus').textContent = 'Connecting audio...';
+  document.getElementById('pWave').textContent = '🎧';
+  document.getElementById('chatMsgs').innerHTML = '';
+  renderChat();
+  renderGiftTray();
+  showView('room');
+  connectAudio(room.peerId, code);
+}
+
+function silentStream(){
+  var ctx = new (window.AudioContext || window.webkitAudioContext)();
+  var dst = ctx.createMediaStreamDestination();
+  var gain = ctx.createGain(); gain.gain.value = 0;
+  var osc = ctx.createOscillator();
+  osc.connect(gain); gain.connect(dst); osc.start();
+  return dst.stream;
+}
+function connectAudio(hostPeerId, code){
+  cleanupStream();
+  var getMic = function(){
+    if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+      return navigator.mediaDevices.getUserMedia({ audio: true }).catch(function(){ return silentStream(); });
+    }
+    return Promise.resolve(silentStream());
+  };
+  getMic().then(function(stream){
+    myStream = stream;
+    peer = new Peer('lwl_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), { host:'0.peerjs.com', port:443, path:'/' });
+    peer.on('open', function(){
+      try{
+        callObj = peer.call(hostPeerId, myStream);
+        callObj.on('stream', function(remote){
+          var a = document.getElementById('rAudio');
+          a.srcObject = remote;
+          a.play().catch(function(){});
+          document.getElementById('rStatus').textContent = 'LIVE — connected';
+          document.getElementById('pWave').textContent = '🔊';
+        });
+        callObj.on('close', function(){ document.getElementById('rStatus').textContent = 'Host ne stream band ki'; document.getElementById('pWave').textContent = '🔇'; });
+        callObj.on('error', function(){ document.getElementById('rStatus').textContent = 'Host offline hai — code check karo'; document.getElementById('pWave').textContent = '🔇'; });
+      }catch(e){
+        document.getElementById('rStatus').textContent = 'Connect fail — host online nahi';
+      }
+    });
+    peer.on('error', function(err){ document.getElementById('rStatus').textContent = 'Audio error: ' + err.type; });
+  });
+}
+function leaveRoom(){
+  cleanupStream();
+  currentRoom = null;
+  showView('home');
+}
+function copyRoomCode(){
+  var code = currentRoom ? currentRoom.code : document.getElementById('hCode').textContent;
+  if(navigator.clipboard){ navigator.clipboard.writeText(code).then(function(){ toast('Code copied: ' + code); }); }
+  else { prompt('Room code:', code); }
+}
+
+// ========== GIFTS ==========
+function renderGiftTray(){
+  var u = me();
+  var vi = vipInfo(u);
+  var h = '';
+  for(var i=0;i<GIFTS.length;i++){
+    var g = GIFTS[i];
+    var locked = g.vip && (!vi || vi.tier < g.vip);
+    h += '<div class="gift' + (locked?' locked':'') + '" onclick="' + (locked ? 'toast(\'Is gift ke liye VIP ' + g.vip + ' chahiye 👑\')' : 'openGift(' + g.id + ')') + '">'
+      + '<span class="gi">' + g.icon + '</span><span class="gn">' + g.name + '</span><span class="gp">🪙 ' + fmt(g.coins) + '</span></div>';
+  }
+  document.getElementById('giftTray').innerHTML = h;
+}
+function openGift(id){
+  var u = me(); if(!u){ showView('auth'); return; }
+  var g = GIFTS.find(function(x){ return x.id === id; });
+  if(!g) return;
+  modal('<div class="mgi">' + g.icon + '</div><h3>' + g.name + '</h3>'
+    + '<p>Price: 🪙 ' + fmt(g.coins) + '<br>Host ko milega: 💎 ' + fmt(g.dia) + ' diamond<br>Aapke coins: ' + fmt(u.coins) + '</p>'
+    + '<div class="mrow"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-grad" onclick="confirmGift(' + g.id + ')">Send 🎁</button></div>');
+}
+function confirmGift(id){
+  closeModal();
+  var u = me(); if(!u) return;
+  var g = GIFTS.find(function(x){ return x.id === id; });
+  if(u.coins < g.coins){ toast('Coins kam hain — recharge karo 🪙', '#ef4444'); showView('recharge'); return; }
+  u.coins -= g.coins;
+  u.xp += Math.floor(g.coins / 10);
+  u.totalGiftsSent++;
+  // Host ko diamonds
+  var room = currentRoom;
+  var hostUser = room && room.hostId ? getUsers().find(function(x){ return x.id === room.hostId; }) : null;
+  var bonus = 0;
+  if(hostUser){ var hv = vipInfo(hostUser); if(hv) bonus = hv.bonus; }
+  var dia = Math.round(g.dia * (1 + bonus));
+  var hostName = 'Host';
+  if(hostUser){
+    hostUser.dia += dia;
+    hostUser.xp += dia;
+    hostUser.totalDiaEarned += dia;
+    hostName = hostUser.name;
+    saveMe(); // saves hostUser via users list? no — save users explicitly
+    var all = getUsers(); var hi = all.findIndex(function(x){ return x.id === hostUser.id; }); if(hi>=0){ all[hi] = hostUser; saveUsers(all); }
+  }
+  var tx = getTx(); tx.unshift({ type:'gift', user:u.id, name:u.name, gift:g.name, coins:g.coins, dia:dia, to:room?room.hostId:null, time:new Date().toISOString() }); saveTx(tx);
+  playFx(g.icon, u.name + ' sent ' + g.name, '💎 ' + fmt(dia) + ' diamonds');
+  broadcast({ type:'gift', icon:g.icon, name:g.name, sender:u.name, dia:dia, hostId:room?room.hostId:null });
+  // Host tab (same device) ko update
+  if(currentRoom && currentRoom.isHost){
+    addHostFeed(g, u.name, dia);
+  }
+  updateWallet();
+  renderProfile();
+}
+function addHostFeed(g, sender, dia){
+  var f = document.getElementById('hFeed');
+  var div = document.createElement('div');
+  div.style.cssText = 'color:#ffd700;margin-top:6px;font-weight:700';
+  div.textContent = sender + ' ne ' + g.icon + ' ' + g.name + ' bheja → 💎 +' + dia;
+  f.appendChild(div);
+  f.scrollTop = f.scrollHeight;
+}
+
+// ========== CHAT ==========
+function sendChat(e){
+  e.preventDefault();
+  var u = me(); if(!u){ showView('auth'); return; }
+  if(!currentRoom) return;
+  var msg = document.getElementById('chatIn').value.trim();
+  if(!msg) return;
+  if(Date.now() - chatTimer < 600){ toast('Slow karo bhai 😅'); return; }
+  chatTimer = Date.now();
+  document.getElementById('chatIn').value = '';
+  var msgs = getChat();
+  msgs.push({ name:u.name, msg:msg.slice(0,200), time:Date.now() });
+  localStorage.setItem('lwc_chat_' + currentRoom.code, JSON.stringify(msgs));
+  renderChat();
+  broadcast({ type:'chat', room:currentRoom.code, name:u.name, msg:msg.slice(0,200), time:Date.now() });
+}
+function getChat(){
+  if(!currentRoom) return [];
+  try{ return JSON.parse(localStorage.getItem('lwc_chat_' + currentRoom.code)) || []; }catch(e){ return []; }
+}
+function renderChat(){
+  var box = document.getElementById('chatMsgs');
+  var msgs = getChat().slice(-50);
+  if(!msgs.length){ box.innerHTML = '<div class="empty" style="padding:10px">Koi message nahi</div>'; return; }
+  var h = '';
+  for(var i=0;i<msgs.length;i++){
+    var m = msgs[i];
+    h += '<div class="msg"><span class="n">' + esc(m.name) + ':</span> ' + esc(m.msg) + '<span class="t">' + new Date(m.time).toLocaleTimeString() + '</span></div>';
+  }
+  box.innerHTML = h;
+  box.scrollTop = box.scrollHeight;
+}
+
+// ========== SYNC (same-device tabs) ==========
+function broadcast(obj){
+  localStorage.setItem(K_EVT, JSON.stringify({ ts: Date.now(), data: obj }));
+}
+window.addEventListener('storage', function(e){
+  if(e.key === K_EVT && e.newValue){
+    try{
+      var ev = JSON.parse(e.newValue);
+      var d = ev.data;
+      if(d.type === 'gift'){
+        playFx(d.icon, d.sender + ' sent ' + d.name, '💎 ' + fmt(d.dia) + ' diamonds');
+        if(currentRoom && currentRoom.isHost) addHostFeed(d, d.sender, d.dia);
+        updateWallet();
+      }
+      if(d.type === 'chat' && currentRoom && currentRoom.code === d.room){ renderChat(); }
+    }catch(err){}
+  }
+  if(e.key === K_ROOMS){ renderHome(); }
+  if(e.key === K_USERS){ updateWallet(); if(document.getElementById('view-profile').classList.contains('active')) renderProfile(); }
+});
+
+// ========== LEADERBOARD ==========
+function renderLB(){
+  var users = getUsers().slice().sort(function(a,b){ return (b.totalDiaEarned||0) - (a.totalDiaEarned||0); });
+  var medals = ['🥇','🥈','🥉'];
+  var h = '';
+  for(var i=0;i<users.length && i<15;i++){
+    var u = users[i];
+    var vi = vipInfo(u);
+    h += '<div class="lb-row"><div class="rank-badge">' + (medals[i] || (i+1)) + '</div>'
+      + '<div class="avatar' + (vi?' v'+vi.tier:'') + '" style="width:38px;height:38px;font-size:20px">' + esc(u.avatar) + '</div>'
+      + '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(u.name) + (vi?' <span style="color:'+vi.color+';font-size:10px">'+vi.label+'</span>':'') + '</div>'
+      + '<div class="mini">Lv ' + levelFromXP(u.xp) + '</div></div>'
+      + '<div style="text-align:right"><div style="color:var(--gold);font-weight:900">💎 ' + fmt(u.totalDiaEarned) + '</div><div class="mini">earned</div></div></div>';
+  }
+  document.getElementById('lbList').innerHTML = h || '<div class="empty">Koi data nahi</div>';
+}
+
+// ========== ADMIN ==========
+var adTabMode = 'users';
+function adminLogin(){
+  var u = document.getElementById('adUser').value.trim();
+  var p = document.getElementById('adPass').value;
+  if(u === ADMIN_USER && p === ADMIN_PASS){
+    sessionStorage.setItem(K_ADMIN, '1');
+    document.getElementById('adUser').value=''; document.getElementById('adPass').value='';
+    document.getElementById('adErr').textContent = '';
+    showView('admin');
+    toast('🛡️ Admin login success', '#22c55e');
+  } else {
+    document.getElementById('adErr').textContent = 'Galat admin credentials';
+  }
+}
+function adminLogout(){ sessionStorage.removeItem(K_ADMIN); showView('profile'); toast('Admin logout'); }
+function adminAuthed(){ return sessionStorage.getItem(K_ADMIN) === '1'; }
+function showView(name){
+  if(name === 'admin' && !adminAuthed()){ showView('admin-login'); return; }
+  var views = document.querySelectorAll('.view');
+  for(var i=0;i<views.length;i++) views[i].classList.remove('active');
+  var el = document.getElementById('view-' + name);
+  if(el) el.classList.add('active');
+  var navs = ['home','lb','vip','profile'];
+  for(var j=0;j<navs.length;j++){
+    var n = document.getElementById('nav-' + navs[j]);
+    if(n) n.className = 'nitem' + (navs[j]===name ? ' on' : '');
+  }
+  window.scrollTo(0,0);
+  if(name==='home') renderHome();
+  if(name==='profile') renderProfile();
+  if(name==='recharge') renderPacks();
+  if(name==='vip') renderVip();
+  if(name==='lb') renderLB();
+  if(name==='admin') renderAdmin();
+  updateWallet();
+}
+function adTab(m){
+  adTabMode = m;
+  document.getElementById('adt-users').className = 'ad-tab' + (m==='users'?' on':'');
+  document.getElementById('adt-tx').className = 'ad-tab' + (m==='tx'?' on':'');
+  document.getElementById('adt-wd').className = 'ad-tab' + (m==='wd'?' on':'');
+  document.getElementById('adt-stats').className = 'ad-tab' + (m==='stats'?' on':'');
+  renderAdmin();
+}
+function renderAdmin(){
+  if(!adminAuthed()){ showView('admin-login'); return; }
+  var el = document.getElementById('adContent');
+  if(adTabMode === 'users') el.innerHTML = adminUsers();
+  else if(adTabMode === 'tx') el.innerHTML = adminTx();
+  else if(adTabMode === 'wd') el.innerHTML = adminWd();
+  else el.innerHTML = adminStats();
+}
+function adminUsers(){
+  var users = getUsers();
+  var h = '<div class="card" style="overflow-x:auto"><table><tr><th>User</th><th>Coins</th><th>Diamonds</th><th>Level</th><th>VIP</th><th>Recharged</th><th>Actions</th></tr>';
+  for(var i=0;i<users.length;i++){
+    var u = users[i];
+    var vi = vipInfo(u);
+    h += '<tr><td><b>' + esc(u.name) + '</b><div class="mini">' + esc(u.email) + '<br>' + u.id + '</div></td>'
+      + '<td><b style="color:var(--gold)">' + fmt(u.coins) + '</b></td>'
+      + '<td><b style="color:#c4b5fd">' + fmt(u.dia) + '</b></td>'
+      + '<td>Lv ' + levelFromXP(u.xp) + '<div class="mini">' + fmt(u.xp) + ' XP</div></td>'
+      + '<td>' + (vi ? '<span style="color:' + vi.color + '">' + vi.icon + ' ' + vi.label + '</span>' : '-') + '</td>'
+      + '<td>' + fmt(u.totalRecharge) + '<div class="mini">' + fmt(u.totalDiaEarned) + ' 💎 earned</div></td>'
+      + '<td><button class="abtn" style="background:#22c55e" onclick="adCoins(\'' + u.id + '\')">+Coins</button>'
+      + '<button class="abtn" style="background:#8b5cf6" onclick="adDia(\'' + u.id + '\')">+Dia</button>'
+      + '<button class="abtn" style="background:#ffd700;color:#1a1030" onclick="adVip(\'' + u.id + '\')">VIP</button>'
+      + '<button class="abtn" style="background:#ef4444" onclick="adDel(\'' + u.id + '\')">Del</button></td></tr>';
+  }
+  h += '</table></div>';
+  h += '<button class="btn btn-ghost btn-block" onclick="adReset()" style="margin-top:10px">🗑️ Reset ALL data</button>';
+  return h;
+}
+function adCoins(id){
+  var amt = prompt('Kitne coins add karne hain?');
+  amt = Math.floor(Number(amt));
+  if(!amt || amt <= 0) return;
+  var users = getUsers();
+  var u = users.find(function(x){ return x.id === id; });
+  if(!u){ toast('User nahi mila'); return; }
+  u.coins += amt;
+  u.totalRecharge += amt;
+  saveUsers(users);
+  var tx = getTx(); tx.unshift({ type:'admin_coins', user:id, name:u.name, amount:amt, time:new Date().toISOString() }); saveTx(tx);
+  toast('✅ ' + u.name + ' ko +' + fmt(amt) + ' coins', '#22c55e');
+  renderAdmin(); updateWallet();
+}
+function adDia(id){
+  var amt = prompt('Kitne diamonds add karne hain?');
+  amt = Math.floor(Number(amt));
+  if(!amt || amt <= 0) return;
+  var users = getUsers();
+  var u = users.find(function(x){ return x.id === id; });
+  if(!u){ toast('User nahi mila'); return; }
+  u.dia += amt;
+  u.totalDiaEarned += amt;
+  saveUsers(users);
+  var tx = getTx(); tx.unshift({ type:'admin_dia', user:id, name:u.name, amount:amt, time:new Date().toISOString() }); saveTx(tx);
+  toast('✅ ' + u.name + ' ko +' + fmt(amt) + ' diamonds 💎', '#22c55e');
+  renderAdmin(); updateWallet();
+}
+function adVip(id){
+  var tier = prompt('VIP tier (1, 2 ya 3)?');
+  tier = Math.floor(Number(tier));
+  if(!VIP_PLANS[tier-1]) return;
+  var users = getUsers();
+  var u = users.find(function(x){ return x.id === id; });
+  if(!u){ toast('User nahi mila'); return; }
+  u.vip = { tier: tier, until: new Date(Date.now() + 30*24*60*60*1000).toISOString() };
+  saveUsers(users);
+  toast('👑 ' + u.name + ' ko VIP ' + tier + ' mil gaya', '#ffd700');
+  renderAdmin();
+}
+function adDel(id){
+  if(!confirm('Is user ko delete karna hai?')) return;
+  var users = getUsers().filter(function(x){ return x.id !== id; });
+  saveUsers(users);
+  var rooms = getRooms().filter(function(r){ return r.hostId !== id; });
+  saveRooms(rooms);
+  toast('User delete ho gaya');
+  renderAdmin(); renderHome();
+}
+function adReset(){
+  if(!confirm('POORA DATA delete hoga (users, rooms, transactions). Pakka?')) return;
+  localStorage.removeItem(K_USERS); localStorage.removeItem(K_ROOMS); localStorage.removeItem(K_TX); localStorage.removeItem(K_WD); localStorage.removeItem(K_SESS);
+  toast('Sab data reset ho gaya');
+  showView('auth');
+}
+function adminTx(){
+  var tx = getTx();
+  var h = '<div class="card" style="overflow-x:auto"><table><tr><th>Type</th><th>User</th><th>Detail</th><th>Time</th></tr>';
+  if(!tx.length) h += '<tr><td colspan="4" class="empty">Koi transactions nahi</td></tr>';
+  for(var i=0;i<tx.length && i<50;i++){
+    var t = tx[i];
+    h += '<tr><td>' + t.type + '</td><td><b>' + esc(t.name || t.user || '') + '</b><div class="mini">' + esc(t.user || '') + '</div></td>'
+      + '<td>' + (t.gift ? esc(t.gift) + ' • 🪙 ' + fmt(t.coins) + ' • 💎 ' + fmt(t.dia) : (t.price ? fmt(t.amount) + ' coins • ' + esc(t.price) : (t.detail ? esc(t.detail) : fmt(t.amount)))) + '</td>'
+      + '<td class="mini">' + new Date(t.time).toLocaleString() + '</td></tr>';
+  }
+  h += '</table></div>';
+  return h;
+}
+function adminWd(){
+  var wd = getWd();
+  var h = '<div class="card" style="overflow-x:auto"><table><tr><th>User</th><th>Amount</th><th>Account</th><th>Status</th><th>Action</th></tr>';
+  if(!wd.length) h += '<tr><td colspan="5" class="empty">Koi withdrawal request nahi</td></tr>';
+  for(var i=0;i<wd.length;i++){
+    var w = wd[i];
+    h += '<tr><td><b>' + esc(w.name) + '</b><div class="mini">' + w.id + '</div></td>'
+      + '<td>💎 ' + fmt(w.amt) + '</td><td class="mini">' + esc(w.info) + '</td>'
+      + '<td>' + w.status + '</td>'
+      + '<td>' + (w.status === 'pending'
+        ? '<button class="abtn" style="background:#22c55e" onclick="wdAct(\'' + w.id + '\',\'approved\')">Approve</button> <button class="abtn" style="background:#ef4444" onclick="wdAct(\'' + w.id + '\',\'declined\')">Decline</button>'
+        : '<span class="mini">' + w.status + '</span>') + '</td></tr>';
+  }
+  h += '</table></div>';
+  return h;
+}
+function wdAct(id, status){
+  var wd = getWd();
+  var w = wd.find(function(x){ return x.id === id; });
+  if(!w) return;
+  if(status === 'approved'){
+    var users = getUsers();
+    var u = users.find(function(x){ return x.id === w.user; });
+    if(u){
+      if(u.dia >= w.amt){ u.dia -= w.amt; saveUsers(users); }
+      else { toast('User ke paas itne diamonds nahi'); return; }
+    }
+  }
+  w.status = status;
+  saveWd(wd);
+  toast('Withdrawal ' + status);
+  renderAdmin();
+}
+function adminStats(){
+  var users = getUsers();
+  var tx = getTx();
+  var totalCoins = users.reduce(function(a,u){ return a + (u.coins||0); }, 0);
+  var totalDia = users.reduce(function(a,u){ return a + (u.dia||0); }, 0);
+  var totalRecharge = users.reduce(function(a,u){ return a + (u.totalRecharge||0); }, 0);
+  var giftCount = tx.filter(function(t){ return t.type === 'gift'; }).length;
+  var giftVolume = tx.filter(function(t){ return t.type === 'gift'; }).reduce(function(a,t){ return a + (t.coins||0); }, 0);
+  var vipCount = users.filter(function(u){ return vipInfo(u); }).length;
+  var h = '<div class="stats">'
+    + '<div class="stat"><div class="v purple">' + users.length + '</div><div class="l">Total Users</div></div>'
+    + '<div class="stat"><div class="v">' + fmt(totalCoins) + '</div><div class="l">Coins (circulation)</div></div>'
+    + '<div class="stat"><div class="v purple">' + fmt(totalDia) + '</div><div class="l">Diamonds</div></div>'
+    + '<div class="stat"><div class="v">' + fmt(totalRecharge) + '</div><div class="l">Total Recharge</div></div>'
+    + '<div class="stat"><div class="v">' + giftCount + '</div><div class="l">Gifts Sent</div></div>'
+    + '<div class="stat"><div class="v">' + fmt(giftVolume) + '</div><div class="l">Gift Volume (coins)</div></div>'
+    + '<div class="stat"><div class="v">' + vipCount + '</div><div class="l">VIP Users</div></div>'
+    + '</div>';
+  return h;
+}
+
+// ========== INIT ==========
+function renderAll(){
+  updateWallet();
+  if(me()){
+    var auth = document.getElementById('view-auth');
+    if(auth.classList.contains('active')) showView('home');
+  } else {
+    var bn = document.querySelectorAll('.view.active');
+    var anyAuth = document.getElementById('view-auth').classList.contains('active');
+    if(!anyAuth) showView('auth');
+  }
+  renderHome();
+}
+(function init(){
+  renderAll();
+})();
+</script>
+</body>
+</html>
